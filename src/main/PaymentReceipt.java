@@ -10,8 +10,7 @@ import person.Cashier;
 
 public class PaymentReceipt {
 
-    private static NumberFormat currency =
-            NumberFormat.getCurrencyInstance(new Locale("id", "ID"));
+    private static NumberFormat currency = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("id-ID"));
 
     public static void printReceipt(Transaction transaction, Cashier cashier, double cashGiven) {
 

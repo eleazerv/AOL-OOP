@@ -18,7 +18,7 @@ public class Menu {
 	private Inventory<Product> inventory;
 	private Scanner scanner;
 	private Cashier cashier;
-	private NumberFormat currency = NumberFormat.getCurrencyInstance(new Locale("id", "ID"));
+	private NumberFormat currency =NumberFormat.getCurrencyInstance(Locale.forLanguageTag("id-ID"));
 
 	public Menu(Inventory<Product> inventory, Scanner scanner, Cashier cashier) {
 		this.inventory = inventory;
@@ -131,7 +131,7 @@ public class Menu {
 			return;
 		}
 
-		Transaction transaction = new Transaction();
+		Transaction transaction = new Transaction(cashier);
 		for (TransactionItems item : cart) {
 			transaction.addItems(item);
 		}

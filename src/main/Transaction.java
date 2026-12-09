@@ -3,13 +3,21 @@ package main;
 import java.util.ArrayList;
 import java.util.List; 
 
+import person.Cashier;
+
 class Transaction {
     private ArrayList<TransactionItems> items = new ArrayList<TransactionItems>();
     private Payable payment;
+    private Cashier cashier;
     private boolean paid = false;
 
-	public Transaction() {
+	public Transaction(Cashier cashier) {
 		this.items = new ArrayList<TransactionItems>(); 
+		this.cashier = cashier;
+	}
+
+	public Cashier getCashier() {
+		return cashier;
 	}
 
 	public List<TransactionItems> getItems() { 
@@ -44,4 +52,5 @@ class Transaction {
 		return total; 
 	}
 
+	
 }
