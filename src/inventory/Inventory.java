@@ -18,8 +18,12 @@ public class Inventory<T extends Product> {
 		items.add(new InventoryItem<T>(product, stock));
 	}
 
-	public boolean removeProduct(T product) { 
-		return items.removeIf(i -> i.getProduct() == product);
+	public boolean removeProductByExactName(String name) {
+		return items.removeIf(i -> i.getProduct().getName().equalsIgnoreCase(name));
+	}
+	
+	public boolean removeProductByID(String id) {
+		return items.removeIf(i -> i.getProduct().getID().equalsIgnoreCase(id));
 	}
 
 	public InventoryItem<T> findItem(T product) { 
