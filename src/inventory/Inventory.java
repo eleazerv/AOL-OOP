@@ -2,7 +2,7 @@ package inventory;
 
 import java.util.ArrayList;
 import java.util.List;
-
+import java.util.Comparator;
 import product.Product;
 
 public class Inventory<T extends Product> {
@@ -71,4 +71,70 @@ public class Inventory<T extends Product> {
 		}
 		return cheapest;
 	}
+	
+	//Searching for an item that don't have to match the 
+	public List<InventoryItem<T>> searchByKeyword(String keyword) {
+		List<InventoryItem<T>> results = new ArrayList<InventoryItem<T>>();
+		for (InventoryItem<T> item : items) {
+			if (item.getProduct().getName().toLowerCase().contains(keyword.toLowerCase())) {
+				results.add(item);
+			}
+		}
+		return results;
+	}
+	
+	public InventoryItem<T> findItemByID(String id) {
+		for (InventoryItem<T> item : items) {
+			if (item.getProduct().getID().equalsIgnoreCase(id)) {
+				return item;
+			}
+		}
+		return null;
+	}
+	
+	//sorting
+	public List<InventoryItem<T>> getSortedByName() {
+		List<InventoryItem<T>> sorted = new ArrayList<InventoryItem<T>>(items);
+		sorted.sort(new Comparator<InventoryItem<T>>() {
+			@Override
+			public int compare(InventoryItem<T> a, InventoryItem<T> b) {
+				return a.getProduct().getName().compareToIgnoreCase(b.getProduct().getName());
+			}
+		});
+		return sorted;
+	}
+	
+	public List<InventoryItem<T>> getSortedByPriceAsc() {
+		List<InventoryItem<T>> sorted = new ArrayList<InventoryItem<T>>(items);
+		sorted.sort(new Comparator<InventoryItem<T>>() {
+			@Override
+			public int compare(InventoryItem<T> a, InventoryItem<T> b) {
+				return Double.compare(a.getProduct().getFinalPrice(), b.getProduct().getFinalPrice());
+			}
+		});
+		return sorted;
+	}
+	
+	public List<InventoryItem<T>> getSortedByPriceDesc() {
+		List<InventoryItem<T>> sorted = new ArrayList<InventoryItem<T>>(items);
+		sorted.sort(new Comparator<InventoryItem<T>>() {
+			@Override
+			public int compare(InventoryItem<T> a, InventoryItem<T> b) {
+				return Double.compare(b.getProduct().getFinalPrice(), a.getProduct().getFinalPrice());
+			}
+		});
+		return sorted;
+	}
+	
+	public List<InventoryItem<T>> getSortedByStockAsc() {
+		List<InventoryItem<T>> sorted = new ArrayList<InventoryItem<T>>(items);
+		sorted.sort(new Comparator<InventoryItem<T>>() {
+			@Override
+			public int compare(InventoryItem<T> a, InventoryItem<T> b) {
+				return Integer.compare(a.getStock(), b.getStock());
+			}
+		});
+		return sorted;
+	}
+	
 }
