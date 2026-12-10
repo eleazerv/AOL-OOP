@@ -1,6 +1,7 @@
 package main;
 
 import java.text.NumberFormat;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -39,6 +40,8 @@ public class Menu {
 				viewProductsMenu();
 			} else if (choice == 3) {
 				searchProductMenu();
+			} else if (choice == 4) {
+				manageProductsMenu();
 			} else if (choice == 0) {
 				running = false;
 				System.out.println("Thank you for shopping at SuperMart!");
@@ -57,6 +60,7 @@ public class Menu {
 		System.out.println("1. New Transaction");
 		System.out.println("2. View Products (with Sorting)");
 		System.out.println("3. Search Product");
+		System.out.println("4. Manage Products (Add / Update / Delete)");
 		System.out.println("0. Exit");
 		System.out.println("============================================");
 	}
@@ -138,6 +142,126 @@ public class Menu {
 			}
 			printProductTable(results);
 		} else if (choice != 0) {
+			System.out.println("Invalid option.");
+		}
+	}
+
+	private void manageProductsMenu() {
+		boolean managing = true;
+		while (managing) {
+			System.out.println("\n--- MANAGE PRODUCTS ---");
+			System.out.println("1. Add New Product");
+			System.out.println("2. Update Stock / Price");
+			System.out.println("3. Delete Product");
+			System.out.println("0. Back to Main Menu");
+
+			int choice = readInt("Choose option: ");
+			if (choice == 1) {
+				addNewProduct();
+			} else if (choice == 2) {
+				updateProduct();
+			} else if (choice == 3) {
+				deleteProduct();
+			} else if (choice == 0) {
+				managing = false;
+			} else {
+				System.out.println("Invalid option.");
+			}
+		}
+	}
+
+	private void addNewProduct() {
+		System.out.println("\n--- ADD NEW PRODUCT ---");
+		System.out.println("Select Category: 1. Food | 2. Clothing | 3. Electronic");
+		int cat = readInt("Category: ");
+		if (cat < 1 || cat > 3) {
+			System.out.println("Invalid category.");
+			return;
+		}
+
+		System.out.print("Product ID: ");
+		String id = scanner.nextLine().trim();
+		if (inventory.findByID(id) != null) {
+			System.out.println("Product ID already exists!");
+			return;
+		}
+
+		System.out.print("Product Name: ");
+		String name = scanner.nextLine().trim();
+		double price = readDouble("Base Price: ");
+		System.out.print("Brand / Made By: ");
+		String madeBy = scanner.nextLine().trim();
+		int stock = readInt("Initial Stock: ");
+
+		if (cat == 1) {
+			int days = readInt("Days until expiry: ");
+			inventory.addProduct(new FoodProduct(id, name, price, madeBy,
+					LocalDate.now().plusDays(days)), stock);
+		} else if (cat == 2) {
+			System.out.print("Size (S/M/L/XL): ");
+			String size = scanner.nextLine().trim();
+			inventory.addProduct(new ClothingProduct(id, name, price, madeBy, size), stock);
+		} else if (cat == 3) {
+			int warranty = readInt("Warranty (months): ");
+			inventory.addProduct(new ElectronicProduct(id, name, price, madeBy, warranty), stock);
+		}
+		System.out.println("Product successfully added!");
+	}
+
+	private void updateProduct() {
+		displayProducts();
+		System.out.print("Enter Product ID to update: ");
+		String id = scanner.nextLine().trim();
+
+		InventoryItem<Product> item = inventory.findItemByID(id);
+		if (item == null) {
+			System.out.println("Product not found.");
+			return;
+		}
+
+		System.out.println("1. Update Stock | 2. Update Base Price");
+		int opt = readInt("Choose what to update: ");
+		if (opt == 1) {
+			int newStock = readInt("Enter new stock: ");
+			if (newStock >= 0) {
+				item.setStock(newStock);
+				System.out.println("Stock updated!");
+			}
+		} else if (opt == 2) {
+			double newPrice = readDouble("Enter new base price: ");
+			item.getProduct().setPrice(newPrice);
+			System.out.println("Price updated!");
+		} else {
+			System.out.println("Invalid option.");
+		}
+	}
+
+	private void deleteProduct() {
+		displayProducts();
+		System.out.println("1. Delete by Product ID");
+		System.out.println("2. Delete by Exact Product Name");
+		System.out.println("0. Cancel");
+
+		int opt = readInt("Choose delete option: ");
+		if (opt == 1) {
+			System.out.print("Enter Product ID to delete: ");
+			String id = scanner.nextLine().trim();
+
+			if (inventory.removeProductByID(id)) {
+				System.out.println("Product successfully deleted!");
+			} else {
+				System.out.println("Product not found.");
+			}
+		} else if (opt == 2) {
+			System.out.print("Enter exact Product Name to delete: ");
+			String name = scanner.nextLine().trim();
+
+			if (inventory.removeProductByExactName(name)) {
+				System.out.println("Product successfully deleted!");
+			} else {
+				System.out.println("Product not found (make sure the full name matches).");
+			}
+		} else if (opt != 0) {
 			System.out.println("Invalid option.");
 		}
 	}
