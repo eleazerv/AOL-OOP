@@ -76,7 +76,7 @@ public class Inventory<T extends Product> {
 		return cheapest;
 	}
 	
-	//Searching for an item that don't have to match the 
+	//Searching (keyword)
 	public List<InventoryItem<T>> searchByKeyword(String keyword) {
 		List<InventoryItem<T>> results = new ArrayList<InventoryItem<T>>();
 		for (InventoryItem<T> item : items) {
