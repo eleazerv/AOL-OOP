@@ -18,7 +18,7 @@ public class Menu {
 	private Inventory<Product> inventory;
 	private Scanner scanner;
 	private Cashier cashier;
-	private NumberFormat currency =NumberFormat.getCurrencyInstance(Locale.forLanguageTag("id-ID"));
+	private NumberFormat currency = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("id-ID"));
 
 	public Menu(Inventory<Product> inventory, Scanner scanner, Cashier cashier) {
 		this.inventory = inventory;
@@ -36,7 +36,9 @@ public class Menu {
 			if (choice == 1) {
 				newTransaction();
 			} else if (choice == 2) {
-				displayProducts();
+				viewProductsMenu();
+			} else if (choice == 3) {
+				searchProductMenu();
 			} else if (choice == 0) {
 				running = false;
 				System.out.println("Thank you for shopping at SuperMart!");
@@ -53,27 +55,91 @@ public class Menu {
 		System.out.println("Cashier: " + cashier.getName());
 		System.out.println("--------------------------------------------");
 		System.out.println("1. New Transaction");
-		System.out.println("2. View Products");
+		System.out.println("2. View Products (with Sorting)");
+		System.out.println("3. Search Product");
 		System.out.println("0. Exit");
 		System.out.println("============================================");
 	}
 
 	private void displayProducts() {
+		printProductTable(inventory.getItems());
+	}
+
+	private void printProductTable(List<InventoryItem<Product>> list) {
 		System.out.println("\n---------------- PRODUCT LIST --------------");
 		System.out.printf("%-8s %-20s %-14s %-14s %s%n", "ID", "Product", "Category", "Price", "Stock");
 		System.out.println("---------------------------------------------------------------");
 
-		for (InventoryItem<Product> item : inventory.getItems()) {
-			Product product = item.getProduct();
-			String status = "";
-			if (product.getFinalPrice() <= 0) {
-				status = " (Unavailable)";
+		if (list.isEmpty()) {
+			System.out.println("No products found.");
+		} else {
+			for (InventoryItem<Product> item : list) {
+				Product product = item.getProduct();
+				String status = "";
+				if (product.getFinalPrice() <= 0) {
+					status = " (Unavailable)";
+				}
+				System.out.printf("%-8s %-20s %-14s %-14s %d%s%n",
+						product.getID(), product.getName(), getCategory(product),
+						money(product.getFinalPrice()), item.getStock(), status);
 			}
-			System.out.printf("%-8s %-20s %-14s %-14s %d%s%n",
-					product.getID(), product.getName(), getCategory(product),
-					money(product.getFinalPrice()), item.getStock(), status);
 		}
 		System.out.println("---------------------------------------------------------------");
+	}
+
+	private void viewProductsMenu() {
+		printProductTable(inventory.getItems());
+
+		boolean sorting = true;
+		while (sorting) {
+			System.out.println("\n--- SORT OPTIONS ---");
+			System.out.println("1. Sort by Name (A - Z)");
+			System.out.println("2. Sort by Price (Low - High)");
+			System.out.println("3. Sort by Price (High - Low)");
+			System.out.println("4. Sort by Stock (Low - High)");
+			System.out.println("0. Back to Main Menu");
+
+			int choice = readInt("Choose sort option: ");
+			if (choice == 1) {
+				printProductTable(inventory.getSortedByName());
+			} else if (choice == 2) {
+				printProductTable(inventory.getSortedByPriceAsc());
+			} else if (choice == 3) {
+				printProductTable(inventory.getSortedByPriceDesc());
+			} else if (choice == 4) {
+				printProductTable(inventory.getSortedByStockAsc());
+			} else if (choice == 0) {
+				sorting = false;
+			} else {
+				System.out.println("Invalid option.");
+			}
+		}
+	}
+
+	private void searchProductMenu() {
+		System.out.println("\n--- SEARCH PRODUCT ---");
+		System.out.println("1. Search by Name (Keyword)");
+		System.out.println("2. Search by ID");
+		System.out.println("0. Back to Main Menu");
+
+		int choice = readInt("Choose search option: ");
+		if (choice == 1) {
+			System.out.print("Enter product keyword: ");
+			String keyword = scanner.nextLine().trim();
+			List<InventoryItem<Product>> results = inventory.searchByKeyword(keyword);
+			printProductTable(results);
+		} else if (choice == 2) {
+			System.out.print("Enter product ID: ");
+			String id = scanner.nextLine().trim();
+			InventoryItem<Product> item = inventory.findItemByID(id);
+			List<InventoryItem<Product>> results = new ArrayList<InventoryItem<Product>>();
+			if (item != null) {
+				results.add(item);
+			}
+			printProductTable(results);
+		} else if (choice != 0) {
+			System.out.println("Invalid option.");
+		}
 	}
 
 	private void newTransaction() {
