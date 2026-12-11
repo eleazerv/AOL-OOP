@@ -10,7 +10,7 @@ public class Inventory<T extends Product> {
 
 	public void addProduct(T product, int stock) {
 		for (InventoryItem<T> item : items) {
-			if (item.getProduct().getID().equals(product.getID())) {
+			if (item.getProduct().getID().equalsIgnoreCase(product.getID())) {
 				item.setStock(item.getStock() + stock);
 				return;
 			}
@@ -46,7 +46,7 @@ public class Inventory<T extends Product> {
 
 	public T findByID(String id) {
 		for (InventoryItem<T> item : items) { 
-			if (item.getProduct().getID().equals(id)) {
+			if (item.getProduct().getID().equalsIgnoreCase(id)) {
 				return item.getProduct();
 			}
 		}

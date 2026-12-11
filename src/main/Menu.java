@@ -172,29 +172,58 @@ public class Menu {
 
 	private void addNewProduct() {
 		System.out.println("\n--- ADD NEW PRODUCT ---");
-		System.out.println("Select Category: 1. Food | 2. Clothing | 3. Electronic");
-		int cat = readInt("Category: ");
-		if (cat < 1 || cat > 3) {
-			System.out.println("Invalid category.");
-			return;
-		}
+		System.out.println("Select Category: 1. Food | 2. Clothing | 3. Electronic | 0. Exit");
+		int cat; 
+		do { 
+			cat = readInt("Category: "); 
+			if (cat == 0) return ; 
+			if (cat < 0 || cat > 3) {
+				System.out.println("Invalid category."); 
+			} 
+		} while (cat < 0 || cat > 3); 
 
-		System.out.print("Product ID: ");
-		String id = scanner.nextLine().trim();
-		if (inventory.findByID(id) != null) {
-			System.out.println("Product ID already exists!");
-			return;
-		}
+		String id; 
+		boolean idValid; 
+		do { 
+			System.out.print("Product ID: "); 
+			id = scanner.nextLine().trim(); 
+			idValid = true; 
+			if (id.isEmpty()) { 
+				System.out.println("Product ID cannot be empty.");
+				idValid = false;
+			} else if (inventory.findByID(id) != null) {
+				System.out.println("Product ID already exists!"); 
+				idValid = false; 
+			} 
+		} while (!idValid);
 
-		System.out.print("Product Name: ");
-		String name = scanner.nextLine().trim();
+		String name; 
+		do { 
+			System.out.print("Product Name: "); 
+			name = scanner.nextLine().trim(); 
+			if (name.isEmpty()) {
+				System.out.println("Product name cannot be empty."); 
+			} 
+		} while (name.isEmpty()); 
 		double price = readDouble("Base Price: ");
 		System.out.print("Brand / Made By: ");
 		String madeBy = scanner.nextLine().trim();
-		int stock = readInt("Initial Stock: ");
+		int stock; 
+		do { 
+			stock = readInt("Initial Stock: ");
+			if (stock < 0) {
+				System.out.println("Stock cannot be negative.");
+			} 
+		} while (stock < 0); 
 
 		if (cat == 1) {
-			int days = readInt("Days until expiry: ");
+			int days; 
+			do { 
+				days = readInt("Days until expiry: "); 
+				if (days < 0) { 
+					System.out.println("Days until expiry cannot be negative."); 
+				} 
+			} while (days < 0); 
 			inventory.addProduct(new FoodProduct(id, name, price, madeBy,
 					LocalDate.now().plusDays(days)), stock);
 		} else if (cat == 2) {
@@ -222,11 +251,15 @@ public class Menu {
 		System.out.println("1. Update Stock | 2. Update Base Price");
 		int opt = readInt("Choose what to update: ");
 		if (opt == 1) {
-			int newStock = readInt("Enter new stock: ");
-			if (newStock >= 0) {
-				item.setStock(newStock);
-				System.out.println("Stock updated!");
-			}
+			int newStock; 
+			do { 
+				newStock = readInt("Enter new stock: "); 
+				if (newStock < 0) { 
+					System.out.println("Stock cannot be negative."); 
+				} 
+			} while (newStock < 0); 
+			item.setStock(newStock); 
+			System.out.println("Stock updated!"); 
 		} else if (opt == 2) {
 			double newPrice = readDouble("Enter new base price: ");
 			item.getProduct().setPrice(newPrice);
